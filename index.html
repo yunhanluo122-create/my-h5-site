@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>纳爱斯清新检测</title>
+<style>
+/* ===== Reset & Base ===== */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;font-family:'PingFang SC','Helvetica Neue',sans-serif;background:#fff;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;user-select:none;-webkit-user-select:none}
+body{position:relative;display:flex;justify-content:center;align-items:center}
+/* ===== Color Variables ===== */
+:root{--mint:#A8E6CF;--mint-dark:#8dd4b8;--forest:#3D5A50;--white:#FFFFFF;--ice:#DCEDF1;--ice-dark:#c5dee3;--shadow:rgba(61,90,80,0.15)}
+/* ===== Page Container ===== */
+.page-container{position:fixed;top:0;left:0;width:100%;height:100%;overflow:hidden}
+.page{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity 0.6s cubic-bezier(0.4,0,0.2,1),transform 0.6s cubic-bezier(0.4,0,0.2,1);transform:scale(0.96)}
+.page.active{opacity:1;pointer-events:auto;transform:scale(1)}
+.page.exit-left{opacity:0;transform:translateX(-100%) scale(0.96)}
+.page.exit-right{opacity:0;transform:translateX(100%) scale(0.96)}
+/* ===== P1: Brand Logo ===== */
+#page-1{background:var(--white);z-index:10}
+#page-1 .logo-wrapper{position:relative;width:180px;height:180px;display:flex;justify-content:center;align-items:center}
+#page-1 .logo-svg{width:140px;height:140px;opacity:0;transform:scale(0.3);transition:all 1.2s cubic-bezier(0.34,1.56,0.64,1);filter:drop-shadow(0 4px 20px rgba(168,230,207,0.4))}
+#page-1 .logo-svg.show{opacity:1;transform:scale(1)}
+#page-1 .logo-particles{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+#page-1 .subtitle{margin-top:24px;font-size:14px;color:var(--forest);opacity:0;transform:translateY(20px);transition:all 0.8s ease 1.4s;letter-spacing:4px}
+#page-1 .subtitle.show{opacity:0.7;transform:translateY(0)}
+#page-1 .tap-hint{position:absolute;bottom:48px;font-size:12px;color:var(--forest);opacity:0;animation:tapPulse 2s ease-in-out infinite;letter-spacing:2px}
+#page-1 .tap-hint.show{opacity:0.5}
+@keyframes tapPulse{0%,100%{opacity:0.3}50%{opacity:0.8}}
+/* ===== P2: Agent Guide ===== */
+#page-2{background:linear-gradient(180deg,#e8faf3 0%,var(--mint) 100%);z-index:9}
+#page-2 .agent-wrap{position:relative;width:200px;height:240px;display:flex;justify-content:center;align-items:center}
+#page-2 .agent-illu{width:160px;height:200px;animation:agentBreathe 3s ease-in-out infinite}
+#page-2 .agent-illu svg{width:100%;height:100%}
+@keyframes agentBreathe{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.06) translateY(-8px)}}
+#page-2 .welcome-text{font-size:22px;font-weight:600;color:var(--forest);margin-bottom:12px;opacity:0;transform:translateY(30px);transition:all 0.8s ease 0.3s}
+#page-2 .welcome-text.show{opacity:1;transform:translateY(0)}
+#page-2 .desc-text{font-size:14px;color:var(--forest);margin-bottom:48px;opacity:0;transform:translateY(20px);transition:all 0.8s ease 0.5s;letter-spacing:1px}
+#page-2 .desc-text.show{opacity:0.7;transform:translateY(0)}
+/* ===== Button Common ===== */
+.btn-primary{background:var(--forest);color:var(--white);border:none;border-radius:50px;padding:14px 48px;font-size:16px;font-weight:500;font-family:'PingFang SC',sans-serif;cursor:pointer;transition:transform 0.15s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s ease;box-shadow:0 4px 16px var(--shadow);letter-spacing:2px;position:relative;overflow:hidden}
+.btn-primary:active{transform:scale(0.93);box-shadow:0 2px 8px var(--shadow)}
+.btn-primary .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:rippleAnim 0.6s ease-out;pointer-events:none}
+@keyframes rippleAnim{to{transform:scale(4);opacity:0}}
+/* ===== P3: Lab Rules ===== */
+#page-3{background:var(--white);z-index:8}
+#page-3 .split-top{flex:0 0 45%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(180deg,var(--ice) 0%,var(--white) 100%);padding:24px 20px}
+#page-3 .split-bottom{flex:0 0 55%;width:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px 24px}
+#page-3 .flow-diagram{width:90%;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#page-3 .flow-step{display:flex;align-items:center;gap:12px;width:100%;padding:10px 16px;background:var(--white);border-radius:12px;box-shadow:0 2px 8px var(--shadow);opacity:0;transform:translateX(-20px);transition:all 0.5s ease}
+#page-3 .flow-step.show{opacity:1;transform:translateX(0)}
+#page-3 .flow-step .step-num{width:28px;height:28px;border-radius:50%;background:var(--mint);color:var(--forest);display:flex;justify-content:center;align-items:center;font-size:13px;font-weight:600;flex-shrink:0}
+#page-3 .flow-step .step-text{font-size:13px;color:var(--forest);line-height:1.4}
+#page-3 .flow-step .step-icon{width:24px;height:24px;flex-shrink:0;text-align:center}
+#page-3 .info-card{width:90%;max-width:340px;padding:24px;background:var(--ice);border-radius:16px;box-shadow:0 4px 16px var(--shadow);opacity:0;transform:translateY(20px);transition:all 0.6s ease 0.5s}
+#page-3 .info-card.show{opacity:1;transform:translateY(0)}
+#page-3 .info-card h3{font-size:16px;color:var(--forest);margin-bottom:12px;font-weight:600}
+#page-3 .info-card p{font-size:13px;color:var(--forest);line-height:1.8;opacity:0.8}
+#page-3 .btn-ready{margin-top:20px}
+/* ===== P4: Countdown ===== */
+#page-4{background:var(--forest);z-index:7}
+#page-4 .countdown-wrap{text-align:center}
+#page-4 .countdown-num{font-size:160px;font-weight:700;color:var(--white);display:inline-block;opacity:0;transform:scale(1.6);text-shadow:0 0 60px rgba(255,255,255,0.15);transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+#page-4 .countdown-num.show{opacity:1;transform:scale(1)}
+#page-4 .countdown-label{font-size:14px;color:var(--white);opacity:0.5;margin-top:20px;letter-spacing:3px}
+/* ===== P5: Detection ===== */
+#page-5{background:var(--forest);z-index:6;overflow:hidden}
+#page-5 .mist-canvas{position:absolute;top:0;left:0;width:100%;height:100%;z-index:1}
+#page-5 .watermark{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:2;opacity:0.15;font-size:16px;color:var(--white);letter-spacing:3px;font-weight:300}
+#page-5 .press-hint{position:absolute;bottom:100px;left:50%;transform:translateX(-50%);z-index:2;color:var(--white);font-size:14px;opacity:0.6;letter-spacing:2px;animation:pressPulse 2s ease-in-out infinite;pointer-events:none}
+@keyframes pressPulse{0%,100%{opacity:0.3;transform:translateX(-50%) scale(1)}50%{opacity:0.8;transform:translateX(-50%) scale(1.05)}}
+#page-5 .press-area{position:absolute;bottom:120px;left:50%;transform:translateX(-50%);z-index:3;width:160px;height:160px;border-radius:50%;border:2px solid rgba(255,255,255,0.2);display:flex;justify-content:center;align-items:center;background:rgba(255,255,255,0.05);cursor:pointer;transition:all 0.2s ease}
+#page-5 .press-area:active,#page-5 .press-area.pressing{transform:translateX(-50%) scale(0.92);background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.4)}
+#page-5 .press-area .icon{font-size:36px;color:var(--white);opacity:0.7;pointer-events:none}
+#page-5 .detect-status{position:absolute;top:50px;left:50%;transform:translateX(-50%);z-index:2;color:var(--white);font-size:14px;opacity:0.7;letter-spacing:1px}
+/* ===== P6: Analysis ===== */
+#page-6{background:var(--white);z-index:5}
+#page-6 .progress-wrap{width:80%;max-width:300px;position:relative;text-align:center}
+#page-6 .progress-track{width:100%;height:8px;border-radius:4px;background:var(--ice);overflow:hidden;margin-bottom:16px}
+#page-6 .progress-bar{height:100%;border-radius:4px;width:0%;background:linear-gradient(90deg,var(--mint),var(--ice));transition:width 0.25s ease}
+#page-6 .progress-label{text-align:center;margin-top:24px;font-size:16px;color:var(--forest);letter-spacing:2px;opacity:0.8;transition:opacity 0.3s ease}
+#page-6 .analysis-icon{font-size:48px;margin-bottom:40px;opacity:0.8;animation:iconFloat 2s ease-in-out infinite}
+@keyframes iconFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#page-6 .progress-percent{text-align:center;margin-top:8px;font-size:36px;font-weight:700;color:var(--forest);opacity:0.5}
+/* ===== P7: Results ===== */
+#page-7{background:var(--ice);z-index:4}
+#page-7 .result-card{width:85%;max-width:340px;border-radius:20px;padding:40px 24px;text-align:center;box-shadow:0 8px 40px var(--shadow);opacity:0;transform:scale(0.8) translateY(30px);transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+#page-7 .result-card.show{opacity:1;transform:scale(1) translateY(0)}
+#page-7 .result-card.fresh{background:linear-gradient(135deg,var(--mint),var(--white))}
+#page-7 .result-card.normal{background:linear-gradient(135deg,#e8e8e8,#f5f5f5)}
+#page-7 .result-card .badge{width:80px;height:80px;border-radius:50%;margin:0 auto 16px;display:flex;justify-content:center;align-items:center;font-size:40px}
+#page-7 .result-card.fresh .badge{background:var(--mint)}
+#page-7 .result-card.normal .badge{background:#ddd}
+#page-7 .result-card h2{font-size:22px;font-weight:600;color:var(--forest);margin-bottom:8px}
+#page-7 .result-card p{font-size:14px;color:var(--forest);opacity:0.7;line-height:1.6;margin-bottom:24px}
+#page-7 .result-card .btn-secret{padding:12px 36px;border:none;border-radius:50px;font-size:15px;font-weight:500;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:1px;transition:transform 0.15s ease;box-shadow:0 4px 12px var(--shadow);background:var(--forest);color:var(--white)}
+#page-7 .result-card .btn-secret:active{transform:scale(0.95)}
+/* ===== P8: Product ===== */
+#page-8{background:var(--white);z-index:3;overflow:hidden}
+#page-8 .scene3d{width:100%;height:100%;position:absolute;top:0;left:0;z-index:1}
+#page-8 .product-ui{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);z-index:2;text-align:center;pointer-events:none}
+#page-8 .product-ui h3{font-size:16px;color:var(--forest);font-weight:600;margin-bottom:4px}
+#page-8 .product-ui p{font-size:13px;color:var(--forest);opacity:0.6}
+#page-8 .ingredient-tip{position:absolute;z-index:5;background:var(--white);border-radius:12px;padding:12px 16px;box-shadow:0 4px 20px var(--shadow);max-width:200px;opacity:0;transform:scale(0.8);transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none}
+#page-8 .ingredient-tip.show{opacity:1;transform:scale(1)}
+#page-8 .ingredient-tip h4{font-size:13px;color:var(--forest);font-weight:600;margin-bottom:4px}
+#page-8 .ingredient-tip p{font-size:12px;color:var(--forest);opacity:0.7;line-height:1.5}
+/* ===== P9: Benefits ===== */
+#page-9{background:linear-gradient(135deg,var(--ice),var(--white));z-index:2}
+#page-9 .gift-icon{font-size:64px;margin-bottom:16px;animation:giftFloat 2.5s ease-in-out infinite}
+@keyframes giftFloat{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+#page-9 h2{font-size:24px;font-weight:600;color:var(--forest);margin-bottom:8px}
+#page-9 .gift-desc{font-size:14px;color:var(--forest);opacity:0.7;margin-bottom:40px;letter-spacing:1px}
+#page-9 .btn-gift{border:none;border-radius:50px;padding:16px 56px;font-size:17px;font-weight:600;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:2px;background:linear-gradient(135deg,var(--mint),var(--white));color:var(--forest);box-shadow:0 4px 24px rgba(168,230,207,0.5);animation:btnBreathe 2s ease-in-out infinite;transition:transform 0.15s ease;position:relative;overflow:hidden}
+#page-9 .btn-gift:active{transform:scale(0.95)}
+@keyframes btnBreathe{0%,100%{box-shadow:0 4px 24px rgba(168,230,207,0.4)}50%{box-shadow:0 8px 40px rgba(168,230,207,0.7)}}
+/* ===== P10: Poster ===== */
+#page-10{background:var(--forest);z-index:1}
+#page-10 .poster-thumb{width:70%;max-width:240px;border-radius:16px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.3);margin-bottom:32px;opacity:0;transform:translateY(30px);transition:all 0.6s cubic-bezier(0.34,1.56,0.64,1)}
+#page-10 .poster-thumb.show{opacity:1;transform:translateY(0)}
+#page-10 .poster-thumb img,.poster-thumb canvas{width:100%;display:block}
+#page-10 .poster-actions{display:flex;gap:20px;opacity:0;transform:translateY(20px);transition:all 0.6s ease 0.3s}
+#page-10 .poster-actions.show{opacity:1;transform:translateY(0)}
+#page-10 .btn-action{width:120px;padding:12px 0;border-radius:50px;border:2px solid var(--white);background:transparent;color:var(--white);font-size:14px;font-weight:500;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:2px;transition:all 0.2s ease;display:flex;align-items:center;justify-content:center;gap:6px}
+#page-10 .btn-action:active{background:rgba(255,255,255,0.15);transform:scale(0.95)}
+#page-10 .btn-action.primary{background:var(--white);color:var(--forest);border-color:var(--white)}
+#page-10 .btn-action.primary:active{background:var(--mint);border-color:var(--mint)}
+#page-10 .poster-title{font-size:18px;font-weight:600;color:var(--white);margin-bottom:8px;opacity:0;transform:translateY(20px);transition:all 0.6s ease 0.1s}
+#page-10 .poster-title.show{opacity:1;transform:translateY(0)}
+/* ===== Coupon Overlay ===== */
+.coupon-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(61,90,80,0.6);z-index:100;display:flex;justify-content:center;align-items:center;opacity:0;pointer-events:none;transition:opacity 0.3s ease}
+.coupon-overlay.show{opacity:1;pointer-events:auto}
+.coupon-window{background:var(--white);border-radius:24px;padding:36px 28px 28px;width:85%;max-width:320px;text-align:center;box-shadow:0 8px 60px rgba(0,0,0,0.2);transform:scale(0.8);transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.coupon-overlay.show .coupon-window{transform:scale(1)}
+.coupon-window .icon{font-size:48px;margin-bottom:12px}
+.coupon-window h3{font-size:20px;font-weight:600;color:var(--forest);margin-bottom:4px}
+.coupon-window .amount{font-size:42px;font-weight:700;color:var(--forest);margin:12px 0 4px}
+.coupon-window .sub{font-size:13px;color:var(--forest);opacity:0.6;margin-bottom:20px}
+.coupon-window .coupon-btn{background:var(--mint);color:var(--forest);border:none;border-radius:50px;padding:12px 36px;font-size:15px;font-weight:500;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:1px;width:100%;transition:transform 0.15s ease}
+.coupon-window .coupon-btn:active{transform:scale(0.95)}
+.coupon-window .close-btn{margin-top:12px;background:none;border:none;font-size:13px;color:var(--forest);opacity:0.4;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:1px}
+</style>
+</head>
+<body>
+
+<div class="page-container" id="app">
+
+<!-- P1: Brand Logo -->
+<div class="page active" id="page-1">
+  <div class="logo-wrapper">
+    <canvas class="logo-particles" id="particleCanvas"></canvas>
+    <svg class="logo-svg" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="54" stroke="#A8E6CF" stroke-width="2.5"/>
+      <path d="M40 65C40 65 48 50 60 50C72 50 80 65 80 65" stroke="#A8E6CF" stroke-width="3" stroke-linecap="round"/>
+      <path d="M35 55C35 55 42 35 60 35C78 35 85 55 85 55" stroke="#3D5A50" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+      <circle cx="60" cy="72" r="6" fill="#A8E6CF"/>
+      <path d="M60 30V18M60 18L56 22M60 18L64 22" stroke="#A8E6CF" stroke-width="2" stroke-linecap="round"/>
+      <path d="M48 42L40 36M40 36L44 34M40 36L38 32" stroke="#A8E6CF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+      <path d="M72 42L80 36M80 36L76 34M80 36L82 32" stroke="#A8E6CF" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+    </svg>
+  </div>
+  <div class="subtitle" id="p1-subtitle">纳爱斯 · 清新检测</div>
+  <div class="tap-hint" id="p1-hint">轻触屏幕进入</div>
+</div>
+
+<!-- P2: Agent Guide -->
+<div class="page" id="page-2">
+  <div class="welcome-text" id="p2-title">清新检测官</div>
+  <div class="agent-wrap">
+    <div class="agent-illu">
+      <svg viewBox="0 0 160 200" fill="none">
+        <ellipse cx="80" cy="140" rx="45" ry="50" fill="white" opacity="0.7"/>
+        <circle cx="80" cy="70" r="35" fill="white"/>
+        <ellipse cx="68" cy="65" rx="5" ry="6" fill="#3D5A50"/>
+        <ellipse cx="92" cy="65" rx="5" ry="6" fill="#3D5A50"/>
+        <circle cx="70" cy="63" r="2" fill="white"/>
+        <circle cx="94" cy="63" r="2" fill="white"/>
+        <path d="M68 82C72 88 88 88 92 82" stroke="#3D5A50" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+        <ellipse cx="58" cy="78" rx="8" ry="4" fill="#A8E6CF" opacity="0.4"/>
+        <ellipse cx="102" cy="78" rx="8" ry="4" fill="#A8E6CF" opacity="0.4"/>
+        <path d="M60 40C60 28 70 22 80 28C90 22 100 28 100 40" fill="#A8E6CF" opacity="0.6"/>
+        <path d="M55 45C50 30 62 18 75 26" fill="#DCEDF1" opacity="0.5"/>
+        <path d="M105 45C110 30 98 18 85 26" fill="#DCEDF1" opacity="0.5"/>
+        <path d="M38 130L20 120" stroke="white" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+        <path d="M122 130L140 120" stroke="white" stroke-width="8" stroke-linecap="round" opacity="0.6"/>
+        <rect x="60" y="180" width="10" height="16" rx="5" fill="white" opacity="0.6"/>
+        <rect x="90" y="180" width="10" height="16" rx="5" fill="white" opacity="0.6"/>
+        <circle cx="130" cy="50" r="4" fill="#A8E6CF" opacity="0.6">
+          <animate attributeName="opacity" values="0.6;0.2;0.6" dur="2s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="30" cy="60" r="3" fill="#DCEDF1" opacity="0.5">
+          <animate attributeName="opacity" values="0.5;0.1;0.5" dur="2.5s" repeatCount="indefinite"/>
+        </circle>
+      </svg>
+    </div>
+  </div>
+  <div class="desc-text" id="p2-desc">让我来检测你的清新口气吧！</div>
+  <button class="btn-primary" id="btn-start">开启检测</button>
+</div>
+
+<!-- P3: Lab Rules -->
+<div class="page" id="page-3">
+  <div class="split-top">
+    <div class="flow-diagram" id="flowDiagram">
+      <div class="flow-step" data-idx="0">
+        <div class="step-num">1</div>
+        <span class="step-icon">😮</span>
+        <span class="step-text">靠近屏幕麦克风</span>
+      </div>
+      <div class="flow-step" data-idx="1">
+        <div class="step-num">2</div>
+        <span class="step-icon">💨</span>
+        <span class="step-text">长按屏幕模拟吹气</span>
+      </div>
+      <div class="flow-step" data-idx="2">
+        <div class="step-num">3</div>
+        <span class="step-icon">⏳</span>
+        <span class="step-text">等待AI分析结果</span>
+      </div>
+      <div class="flow-step" data-idx="3">
+        <div class="step-num">4</div>
+        <span class="step-icon">🎉</span>
+        <span class="step-text">获取你的清新报告</span>
+      </div>
+    </div>
+  </div>
+  <div class="split-bottom">
+    <div class="info-card" id="infoCard">
+      <h3>📋 检测须知</h3>
+      <p>请在安静环境下进行检测，确保手机麦克风未被遮挡。检测过程约需15秒，请耐心等待。本检测仅作为口气清新度参考，非医学诊断依据。</p>
+    </div>
+    <button class="btn-primary btn-ready" id="btn-ready">我准备好了</button>
+  </div>
+</div>
+
+<!-- P4: Countdown -->
+<div class="page" id="page-4">
+  <div class="countdown-wrap">
+    <div class="countdown-num" id="countdownNum">3</div>
+    <div class="countdown-label">准备开始检测</div>
+  </div>
+</div>
+
+<!-- P5: Detection -->
+<div class="page" id="page-5">
+  <canvas class="mist-canvas" id="mistCanvas"></canvas>
+  <div class="watermark">纳爱斯 · 清新检测</div>
+  <div class="detect-status" id="detectStatus">长按屏幕吹气检测</div>
+  <div class="press-hint" id="pressHint">长按屏幕吹气</div>
+  <div class="press-area" id="pressArea">
+    <span class="icon">💨</span>
+  </div>
+</div>
+
+<!-- P6: Analysis -->
+<div class="page" id="page-6">
+  <div class="analysis-icon">🔬</div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">正在清洁口气分析中...</div>
+    <div class="progress-percent" id="progressPercent">0%</div>
+  </div>
+</div>
+
+<!-- P7: Results -->
+<div class="page" id="page-7">
+  <div class="result-card fresh" id="resultCard">
+    <div class="badge">🌿</div>
+    <h2 id="resultTitle">清新达人</h2>
+    <p id="resultDesc">你的口气清新度非常棒！继续保持良好的口腔护理习惯，让清新伴随每一天。</p>
+    <button class="btn-secret" id="btnSecret">查看我的清新秘诀 →</button>
+  </div>
+</div>
+
+<!-- P8: Product -->
+<div class="page" id="page-8">
+  <div class="scene3d" id="scene3d"></div>
+  <div class="product-ui" id="productUI">
+    <h3>纳爱斯清新漱口水</h3>
+    <p>360°旋转查看 · 点击成分标注了解更多</p>
+  </div>
+</div>
+
+<!-- P9: Benefits -->
+<div class="page" id="page-9">
+  <div class="gift-icon">🎁</div>
+  <h2>限时福利</h2>
+  <div class="gift-desc">领取专属优惠，即刻开启清新之旅</div>
+  <button class="btn-gift" id="btnGift">立即领取福利</button>
+</div>
+
+<!-- P10: Poster -->
+<div class="page" id="page-10">
+  <div class="poster-title" id="posterTitle">我的清新报告</div>
+  <div class="poster-thumb" id="posterThumb">
+    <canvas id="posterCanvas" width="400" height="560" style="width:100%;height:auto;display:block;border-radius:16px;background:linear-gradient(135deg,#A8E6CF,#DCEDF1)"></canvas>
+  </div>
+  <div class="poster-actions" id="posterActions">
+    <button class="btn-action" id="btnSave">💾 保存</button>
+    <button class="btn-action primary" id="btnShare">📤 分享</button>
+  </div>
+</div>
+
+</div>
+
+<!-- Coupon Overlay (global) -->
+<div class="coupon-overlay" id="couponOverlay">
+  <div class="coupon-window">
+    <div class="icon">🎊</div>
+    <h3>恭喜获得</h3>
+    <div class="amount">¥20</div>
+    <div class="sub">纳爱斯清新系列优惠券</div>
+    <button class="coupon-btn" id="couponClaim">立即使用</button>
+    <button class="close-btn" id="couponClose">稍后使用</button>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// SOUND ENGINE - Web Audio API
+// =====================================================================
+class SoundEngine {
+  constructor() {
+    this.ctx = null;
+    this.ambientGain = null;
+    this.ambientPlaying = false;
+    this.initialized = false;
+    this.blowSrc = null;
+    this.blowGain = null;
+    this.blowLp = null;
+  }
+
+  init() {
+    if (this.initialized) return;
+    try {
+      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.ambientGain = this.ctx.createGain();
+      this.ambientGain.gain.value = 0;
+      this.ambientGain.connect(this.ctx.destination);
+      this.initialized = true;
+    } catch(e) { console.warn('Audio unavailable'); }
+  }
+
+  resume() {
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  }
+
+  // ---- Ambient: forest wind ----
+  startAmbient() {
+    if (!this.ctx || this.ambientPlaying) return;
+    this.ambientPlaying = true;
+    const sr = this.ctx.sampleRate;
+    const len = sr * 4;
+    const buf = this.ctx.createBuffer(1, len, sr);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (0.03 + 0.02 * Math.sin(i * 0.001));
+
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 1;
+    const hp = this.ctx.createBiquadFilter();
+    hp.type = 'highpass'; hp.frequency.value = 80;
+    const g = this.ctx.createGain();
+    g.gain.value = 0.12;
+
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(this.ambientGain);
+    this.ambientGain.gain.setValueAtTime(0, this.ctx.currentTime);
+    this.ambientGain.gain.linearRampToValueAtTime(0.35, this.ctx.currentTime + 2);
+    src.start();
+    this.ambientNode = src;
+  }
+
+  stopAmbient() {
+    if (!this.ambientNode) return;
+    try {
+      this.ambientGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.5);
+      setTimeout(() => { try { this.ambientNode.stop(); } catch(e) {} this.ambientPlaying = false; }, 600);
+    } catch(e) {}
+  }
+
+  // ---- Bubble pop (interaction tap) ----
+  playBubble(vol) { vol = vol || 0.3;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(800, t);
+    o.frequency.exponentialRampToValueAtTime(200, t + 0.12);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.15);
+  }
+
+  // ---- Xylophone success ----
+  playSuccess(vol) { vol = vol || 0.35;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(vol, t + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.3);
+      o.connect(g); g.connect(this.ctx.destination);
+      o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.3);
+    });
+  }
+
+  // ---- Paper flip ----
+  playPaperFlip() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, dur = 0.08;
+    const len = this.ctx.sampleRate * dur;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.max(0, 1 - i / len);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const bp = this.ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2000, t);
+    bp.frequency.exponentialRampToValueAtTime(500, t + dur);
+    bp.Q.value = 0.5;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.12, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
+    src.start(t); src.stop(t + dur);
+  }
+
+  // ---- Countdown ding ----
+  playDing(vol) { vol = vol || 0.3;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.value = 880;
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.4);
+  }
+
+  // ---- Blow wind ----
+  startBlow() {
+    if (!this.ctx) return;
+    this.resume();
+    const t = this.ctx.currentTime;
+    const buf = this.ctx.createBuffer(1, this.ctx.sampleRate * 2, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (0.15 + 0.1 * (i / d.length));
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf; src.loop = true;
+    const lp = this.ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 600;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.25, t + 0.3);
+    src.connect(lp); lp.connect(g); g.connect(this.ctx.destination);
+    src.start(t);
+    this.blowSrc = src; this.blowGain = g; this.blowLp = lp;
+  }
+
+  setBlowIntensity(v) {
+    if (this.blowGain && this.blowLp) {
+      this.blowGain.gain.value = 0.05 + v * 0.3;
+      this.blowLp.frequency.value = 200 + v * 900;
+    }
+  }
+
+  stopBlow() {
+    if (this.blowSrc) {
+      try {
+        this.blowGain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.2);
+        setTimeout(() => { try { this.blowSrc.stop(); } catch(e) {} }, 300);
+      } catch(e) {}
+      this.blowSrc = null; this.blowGain = null; this.blowLp = null;
+    }
+  }
+
+  // ---- Loading beep ----
+  playLoadBeep() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'square'; o.frequency.value = 440;
+    g.gain.setValueAtTime(0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.05);
+  }
+
+  // ---- Celebration ----
+  playCelebration(vol) { vol = vol || 0.3;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    [523.25, 587.33, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      setTimeout(() => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(vol, this.ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.3);
+        o.connect(g); g.connect(this.ctx.destination);
+        o.start(); o.stop(this.ctx.currentTime + 0.3);
+      }, i * 60);
+    });
+  }
+
+  // ---- Camera shutter ----
+  playShutter() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, dur = 0.06;
+    const len = this.ctx.sampleRate * dur;
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.max(0, 1 - i / len) * 1.5;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.15, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(g); g.connect(this.ctx.destination);
+    src.start(t); src.stop(t + dur);
+  }
+
+  playTap(vol) { vol = vol || 0.1;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(1200, t);
+    o.frequency.exponentialRampToValueAtTime(400, t + 0.06);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + 0.08);
+  }
+}
+
+// =====================================================================
+// PAGE MANAGER
+// =====================================================================
+class PageManager {
+  constructor(sound) {
+    this.current = 1;
+    this.total = 10;
+    this.sound = sound;
+    this.transitioning = false;
+
+    // Timer references
+    this.p1Auto = null;
+    this.p3Auto = null;
+    this.cdTimer = null;
+    this.cdNext = null;
+    this.blowIntv = null;
+    this.blowNext = null;
+    this.analysisIntv = null;
+
+    // Systems
+    this.particles = null;
+    this.mist = null;
+    this.threeScene = null;
+  }
+
+  goToPage(num, dir) {
+    if (this.transitioning || num < 1 || num > this.total) return;
+    this.transitioning = true;
+    this.sound.resume();
+    this.clearTimers();
+
+    const cur = document.getElementById('page-' + this.current);
+    const nxt = document.getElementById('page-' + num);
+
+    if (cur) {
+      cur.classList.remove('active');
+      cur.classList.add(dir === 'right' ? 'exit-right' : 'exit-left');
+    }
+
+    if (nxt) {
+      nxt.classList.remove('exit-left', 'exit-right');
+      requestAnimationFrame(() => requestAnimationFrame(() => nxt.classList.add('active')));
+    }
+
+    this.sound.playTap(0.08);
+
+    setTimeout(() => {
+      if (cur) cur.classList.remove('exit-left', 'exit-right');
+      this.current = num;
+      this.transitioning = false;
+      this.cleanupPrev();
+      requestAnimationFrame(() => this.onEnter(num));
+    }, 500);
+  }
+
+  clearTimers() {
+    [this.p1Auto, this.p3Auto, this.cdTimer, this.cdNext,
+     this.blowIntv, this.blowNext, this.analysisIntv].forEach(t => {
+      if (t) { clearTimeout(t); clearInterval(t); }
+    });
+    this.p1Auto = this.p3Auto = this.cdTimer = this.cdNext = null;
+    this.blowIntv = this.blowNext = this.analysisIntv = null;
+    this.sound.stopBlow();
+  }
+
+  cleanupPrev() {
+    const prev = this.current === 1 ? 0 : this.current - 1;
+    if (prev === 1 && this.particles) { this.particles.destroy(); this.particles = null; }
+    if (prev === 5 && this.mist) { this.mist.destroy(); this.mist = null; }
+    if (prev === 8 && this.threeScene) { this.threeScene.destroy(); this.threeScene = null; }
+  }
+
+  onEnter(num) {
+    switch(num) {
+      case 1: this.enterP1(); break;
+      case 2: this.enterP2(); break;
+      case 3: this.enterP3(); break;
+      case 4: this.enterP4(); break;
+      case 5: this.enterP5(); break;
+      case 6: this.enterP6(); break;
+      case 7: this.enterP7(); break;
+      case 8: this.enterP8(); break;
+      case 9: this.enterP9(); break;
+      case 10: this.enterP10(); break;
+    }
+    if (num >= 2 && !this.sound.ambientPlaying) {
+      this.sound.resume();
+      this.sound.startAmbient();
+    }
+  }
+
+  // ---- P1 ----
+  enterP1() {
+    this.particles = createParticleSystem(document.getElementById('particleCanvas'));
+    const logo = document.querySelector('#page-1 .logo-svg');
+    const sub = document.getElementById('p1-subtitle');
+    const hint = document.getElementById('p1-hint');
+    logo.classList.remove('show'); sub.classList.remove('show'); hint.classList.remove('show');
+    setTimeout(() => logo.classList.add('show'), 300);
+    setTimeout(() => sub.classList.add('show'), 1200);
+    setTimeout(() => hint.classList.add('show'), 2000);
+    setTimeout(() => {
+      if (this.current === 1) this.p1Auto = setTimeout(() => this.goToPage(2), 2000);
+    }, 3800);
+  }
+
+  // ---- P2 ----
+  enterP2() {
+    const t = document.getElementById('p2-title');
+    const d = document.getElementById('p2-desc');
+    t.classList.remove('show'); d.classList.remove('show');
+    setTimeout(() => t.classList.add('show'), 200);
+    setTimeout(() => d.classList.add('show'), 400);
+  }
+
+  // ---- P3 ----
+  enterP3() {
+    const steps = document.querySelectorAll('.flow-step');
+    const info = document.getElementById('infoCard');
+    steps.forEach(el => el.classList.remove('show'));
+    info.classList.remove('show');
+    setTimeout(() => steps.forEach((el, i) => setTimeout(() => el.classList.add('show'), i * 150 + 200)), 100);
+    setTimeout(() => info.classList.add('show'), 900);
+    this.p3Auto = setTimeout(() => { if (this.current === 3) this.goToPage(4); }, 10000);
+  }
+
+  // ---- P4 ----
+  enterP4() {
+    const el = document.getElementById('countdownNum');
+    el.textContent = '3';
+    el.classList.remove('show');
+    void el.offsetWidth;
+    this.sound.resume();
+    let count = 3;
+    const tick = () => {
+      el.textContent = count;
+      el.classList.remove('show');
+      void el.offsetWidth;
+      el.classList.add('show');
+      this.sound.playDing(0.3);
+      if (count > 1) { count--; this.cdTimer = setTimeout(tick, 1000); }
+      else { this.cdNext = setTimeout(() => { if (this.current === 4) this.goToPage(5); }, 600); }
+    };
+    this.cdTimer = setTimeout(tick, 500);
+  }
+
+  // ---- P5 ----
+  enterP5() {
+    const canvas = document.getElementById('mistCanvas');
+    this.mist = createMistSystem(canvas);
+    this.setupBlowDetection();
+  }
+
+  setupBlowDetection() {
+    const pa = document.getElementById('pressArea');
+    const hint = document.getElementById('pressHint');
+    const canvas = document.getElementById('mistCanvas');
+    let active = false;
+    const self = this;
+
+    function start(e) {
+      if (active) return;
+      active = true;
+      self.sound.resume();
+      self.sound.startBlow();
+      pa.classList.add('pressing');
+      hint.textContent = '继续吹气...';
+      let intensity = 0;
+      self.blowIntv = setInterval(() => {
+        intensity = Math.min(1, intensity + 0.04);
+        self.sound.setBlowIntensity(intensity);
+        if (self.mist) self.mist.setBlow(true);
+      }, 80);
+      self.blowNext = setTimeout(() => {
+        if (active) { stop(); self.sound.stopBlow(); if (self.current === 5) self.goToPage(6); }
+      }, 3500);
+    }
+    function move(e) {
+      if (!active || !self.mist) return;
+      const t = e.touches ? e.touches[0] : e;
+      if (t && canvas) {
+        const r = canvas.getBoundingClientRect();
+        self.mist.setBlow(true, (t.clientX - r.left) / r.width, (t.clientY - r.top) / r.height);
+      }
+    }
+    function stop() {
+      if (!active) return;
+      active = false;
+      if (self.blowIntv) { clearInterval(self.blowIntv); self.blowIntv = null; }
+      if (self.blowNext) { clearTimeout(self.blowNext); self.blowNext = null; }
+      self.sound.stopBlow();
+      pa.classList.remove('pressing');
+      hint.textContent = '长按屏幕吹气';
+      if (self.mist) self.mist.setBlow(false);
+    }
+
+    pa.addEventListener('touchstart', start, { passive: true });
+    pa.addEventListener('touchmove', move, { passive: true });
+    pa.addEventListener('touchend', stop);
+    pa.addEventListener('touchcancel', stop);
+    pa.addEventListener('mousedown', start);
+    pa.addEventListener('mousemove', move);
+    pa.addEventListener('mouseup', stop);
+    pa.addEventListener('mouseleave', stop);
+  }
+
+  // ---- P6 ----
+  enterP6() {
+    const bar = document.getElementById('progressBar');
+    const lbl = document.getElementById('progressLabel');
+    const pct = document.getElementById('progressPercent');
+    const labels = ['正在清洁口气分析中...', '正在分析口气数据...', 'AI模型评估中...', '生成检测报告...'];
+    bar.style.width = '0%'; pct.textContent = '0%'; lbl.textContent = labels[0];
+    this.sound.resume();
+    let progress = 0;
+    this.analysisIntv = setInterval(() => {
+      progress += 1 + Math.random() * 1.8;
+      if (progress > 100) progress = 100;
+      bar.style.width = progress + '%';
+      pct.textContent = Math.round(progress) + '%';
+      lbl.textContent = labels[Math.min(Math.floor(progress / 25), 3)];
+      if (Math.random() < 0.15) this.sound.playLoadBeep();
+      if (progress >= 100) {
+        clearInterval(this.analysisIntv);
+        this.analysisIntv = null;
+        lbl.textContent = '分析完成！';
+        const fresh = Math.random() > 0.3;
+        setTimeout(() => {
+          const card = document.getElementById('resultCard');
+          card.className = 'result-card ' + (fresh ? 'fresh' : 'normal');
+          document.getElementById('resultTitle').textContent = fresh ? '清新达人' : '需要加油';
+          document.getElementById('resultDesc').textContent = fresh
+            ? '你的口气清新度非常棒！继续保持良好的口腔护理习惯，让清新伴随每一天。'
+            : '建议使用纳爱斯清新漱口水，有效改善口气清新度。坚持使用，清新伴你每一天。';
+          document.querySelector('#resultCard .badge').innerHTML = fresh ? '🌿' : '💪';
+          this.goToPage(7);
+        }, 800);
+      }
+    }, 120);
+  }
+
+  // ---- P7 ----
+  enterP7() {
+    const card = document.getElementById('resultCard');
+    card.classList.remove('show');
+    setTimeout(() => card.classList.add('show'), 300);
+    this.sound.playSuccess(0.35);
+  }
+
+  // ---- P8 ----
+  enterP8() {
+    const container = document.getElementById('scene3d');
+    container.innerHTML = '';
+    this.threeScene = createProduct3D(container);
+  }
+
+  // ---- P9 ----
+  enterP9() {}
+
+  // ---- P10 ----
+  enterP10() {
+    const canvas = document.getElementById('posterCanvas');
+    const thumb = document.getElementById('posterThumb');
+    const actions = document.getElementById('posterActions');
+    const title = document.getElementById('posterTitle');
+    thumb.classList.remove('show'); actions.classList.remove('show'); title.classList.remove('show');
+    generatePosterImage(canvas);
+    setTimeout(() => { thumb.classList.add('show'); title.classList.add('show'); }, 200);
+    setTimeout(() => actions.classList.add('show'), 500);
+  }
+}
+
+// =====================================================================
+// PARTICLE SYSTEM (P1) - particles converge to center
+// =====================================================================
+function createParticleSystem(canvas) {
+  const ctx = canvas.getContext('2d');
+  let pts = [], running = true, fid = null;
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 2;
+    canvas.width = canvas.offsetWidth * dpr;
+    canvas.height = canvas.offsetHeight * dpr;
+    ctx.scale(1, 1);
+  }
+
+  function init() {
+    resize();
+    const w = canvas.width, h = canvas.height;
+    pts = [];
+    for (let i = 0; i < 80; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const d = 200 + Math.random() * 300;
+      pts.push({
+        x: w/2 + Math.cos(a) * d, y: h/2 + Math.sin(a) * d,
+        tx: w/2 + (Math.random() - 0.5) * 40, ty: h/2 + (Math.random() - 0.5) * 40,
+        sx: w/2 + Math.cos(a) * d, sy: h/2 + Math.sin(a) * d,
+        size: 2 + Math.random() * 3, speed: 0.008 + Math.random() * 0.015,
+        progress: 0, delay: Math.random() * 1000, alpha: 0.3 + Math.random() * 0.5,
+      });
+    }
+  }
+
+  function anim(time) {
+    if (!running) return;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    let done = 0;
+    pts.forEach(p => {
+      if (time > p.delay && p.progress < 1) {
+        p.progress = Math.min(p.progress + p.speed, 1);
+        const e = 1 - Math.pow(1 - p.progress, 3);
+        p.x = p.sx + (p.tx - p.sx) * e;
+        p.y = p.sy + (p.ty - p.sy) * e;
+      }
+      if (p.progress >= 1) done++;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(168, 230, 207, ' + p.alpha + ')';
+      ctx.fill();
+    });
+    fid = requestAnimationFrame(anim);
+  }
+
+  resize(); init(); requestAnimationFrame(anim);
+  window.addEventListener('resize', resize);
+
+  return { destroy() { running = false; if (fid) cancelAnimationFrame(fid); } };
+}
+
+// =====================================================================
+// MIST SYSTEM (P5) - gentle floating particles
+// =====================================================================
+function createMistSystem(canvas) {
+  const ctx = canvas.getContext('2d');
+  let pts = [], running = true, fid = null, blow = false, mx = 0.5, my = 0.5;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+
+  function init() {
+    resize();
+    const w = canvas.width, h = canvas.height;
+    pts = [];
+    for (let i = 0; i < 150; i++) {
+      pts.push({
+        x: Math.random() * w, y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3 - 0.1,
+        size: 20 + Math.random() * 40, alpha: 0.08 + Math.random() * 0.12,
+        base: 0.08 + Math.random() * 0.12,
+      });
+    }
+  }
+
+  function anim() {
+    if (!running) return;
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    pts.forEach(p => {
+      if (blow) {
+        p.vx += ((mx * w - p.x) / w * 2 + (Math.random() - 0.5)) * 0.02;
+        p.vy += ((my * h - p.y) / h * 2 + (Math.random() - 0.5)) * 0.02;
+        p.vx *= 0.96; p.vy *= 0.96;
+        p.alpha = p.base * 0.5;
+      } else {
+        p.vx += (Math.random() - 0.5) * 0.005;
+        p.vy += (Math.random() - 0.5) * 0.005;
+        p.vx *= 0.99; p.vy *= 0.99;
+        p.alpha = p.base;
+      }
+      const sp = Math.sqrt(p.vx*p.vx + p.vy*p.vy);
+      const max = blow ? 8 : 1.5;
+      if (sp > max) { p.vx = p.vx / sp * max; p.vy = p.vy / sp * max; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -p.size) p.x = w + p.size; if (p.x > w + p.size) p.x = -p.size;
+      if (p.y < -p.size) p.y = h + p.size; if (p.y > h + p.size) p.y = -p.size;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(168, 230, 207, ' + p.alpha + ')';
+      ctx.fill();
+    });
+    fid = requestAnimationFrame(anim);
+  }
+
+  resize(); init(); requestAnimationFrame(anim);
+  window.addEventListener('resize', resize);
+
+  return {
+    setBlow(b, _mx, _my) { blow = b; if (_mx !== undefined) { mx = _mx; my = _my; } },
+    destroy() { running = false; if (fid) cancelAnimationFrame(fid); }
+  };
+}
+
+// =====================================================================
+// 3D PRODUCT SCENE (P8)
+// =====================================================================
+function createProduct3D(container) {
+  let scene, camera, renderer, bottle;
+  let running = true, dragging = false, prevX = 0, rotY = 0, autoRot = true;
+  let loaded = false;
+
+  async function init() {
+    const THREE = await loadThree();
+    if (!THREE || !running) return;
+
+    const w = container.clientWidth || 360;
+    const h = container.clientHeight || 600;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xffffff);
+
+    camera = new THREE.PerspectiveCamera(35, w / h, 0.1, 100);
+    camera.position.set(0, 0, 5.5);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // Lights
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const dl = new THREE.DirectionalLight(0xffffff, 1.0);
+    dl.position.set(3, 5, 4); scene.add(dl);
+    const fl = new THREE.DirectionalLight(0xA8E6CF, 0.3);
+    fl.position.set(-3, 1, -2); scene.add(fl);
+    const rl = new THREE.DirectionalLight(0xDCEDF1, 0.5);
+    rl.position.set(0, -3, -4); scene.add(rl);
+
+    // Ground
+    const pg = new THREE.CircleGeometry(2.5, 32);
+    const pm = new THREE.MeshStandardMaterial({ color: 0xDCEDF1, transparent: true, opacity: 0.12, side: THREE.DoubleSide });
+    const pl = new THREE.Mesh(pg, pm);
+    pl.rotation.x = -Math.PI / 2; pl.position.y = -1.3;
+    scene.add(pl);
+
+    bottle = buildBottle(THREE);
+    bottle.position.y = -0.1;
+    scene.add(bottle);
+
+    addMarkers(THREE);
+
+    function anim() {
+      if (!running) return;
+      requestAnimationFrame(anim);
+      if (autoRot && !dragging) { rotY += 0.005; if (bottle) bottle.rotation.y = rotY; }
+      renderer.render(scene, camera);
+    }
+    anim();
+
+    // Events
+    const el = renderer.domElement;
+    el.addEventListener('mousedown', (e) => { dragging = true; autoRot = false; prevX = e.clientX; });
+    el.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      rotY += (e.clientX - prevX) * 0.01;
+      if (bottle) bottle.rotation.y = rotY;
+      prevX = e.clientX;
+    });
+    el.addEventListener('mouseup', () => { dragging = false; setTimeout(() => autoRot = true, 2000); });
+    el.addEventListener('touchstart', (e) => { if (e.touches.length === 1) prevX = e.touches[0].clientX; });
+    el.addEventListener('touchmove', (e) => {
+      if (e.touches.length !== 1) return;
+      if (!dragging) { dragging = true; autoRot = false; }
+      const dx = e.touches[0].clientX - prevX;
+      if (Math.abs(dx) > 2) { rotY += dx * 0.01; if (bottle) bottle.rotation.y = rotY; }
+      prevX = e.touches[0].clientX;
+    });
+    el.addEventListener('touchend', () => { dragging = false; setTimeout(() => autoRot = true, 2000); });
+
+    window.addEventListener('resize', () => {
+      if (!running) return;
+      const w2 = container.clientWidth, h2 = container.clientHeight;
+      if (!w2 || !h2) return;
+      camera.aspect = w2 / h2; camera.updateProjectionMatrix();
+      renderer.setSize(w2, h2);
+    });
+
+    loaded = true;
+  }
+
+  function buildBottle(THREE) {
+    const pts = [
+      new THREE.Vector2(0, -1.2), new THREE.Vector2(0.6, -1.2), new THREE.Vector2(0.65, -1.15),
+      new THREE.Vector2(0.68, -1.0), new THREE.Vector2(0.7, -0.6), new THREE.Vector2(0.72, -0.2),
+      new THREE.Vector2(0.72, 0.1), new THREE.Vector2(0.7, 0.4), new THREE.Vector2(0.6, 0.6),
+      new THREE.Vector2(0.45, 0.7), new THREE.Vector2(0.3, 0.75), new THREE.Vector2(0.35, 0.85),
+      new THREE.Vector2(0.35, 0.95), new THREE.Vector2(0.25, 0.95), new THREE.Vector2(0.25, 0.78),
+      new THREE.Vector2(0, 0.75)
+    ];
+    const geo = new THREE.LatheGeometry(pts, 32);
+    const mat = new THREE.MeshPhysicalMaterial({
+      color: 0xA8E6CF, metalness: 0.05, roughness: 0.15,
+      transparent: true, opacity: 0.55, clearcoat: 0.3,
+      clearcoatRoughness: 0.2, side: THREE.DoubleSide
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+
+    // Inner liquid
+    const im = new THREE.MeshPhysicalMaterial({ color: 0x8dd4b8, metalness: 0, roughness: 0.1, transparent: true, opacity: 0.4 });
+    const ig = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p.x * 0.88, p.y)), 32);
+    const inner = new THREE.Mesh(ig, im);
+    mesh.add(inner);
+
+    // Cap
+    const cm = new THREE.MeshPhysicalMaterial({ color: 0x3D5A50, metalness: 0.3, roughness: 0.4 });
+    const cg = new THREE.CylinderGeometry(0.36, 0.36, 0.18, 16);
+    const cap = new THREE.Mesh(cg, cm);
+    cap.position.y = 0.86;
+    mesh.add(cap);
+
+    // Label band
+    const lm = new THREE.MeshPhysicalMaterial({ color: 0xDCEDF1, metalness: 0, roughness: 0.3, transparent: true, opacity: 0.3 });
+    const lg = new THREE.CylinderGeometry(0.73, 0.73, 0.5, 32, 1, true);
+    const label = new THREE.Mesh(lg, lm);
+    label.position.y = -0.1;
+    mesh.add(label);
+
+    return mesh;
+  }
+
+  function addMarkers(THREE) {
+    if (!scene) return;
+    const data = [
+      { angle: 0.3, y: 0.2, title: '薄荷精华', desc: '天然薄荷提取物，带来持久清新感受' },
+      { angle: 2.0, y: -0.1, title: '活性成分', desc: '高效清洁因子，有效去除异味' },
+      { angle: 4.0, y: 0.35, title: '植物配方', desc: '温和植物成分，呵护口腔健康' },
+    ];
+
+    const g = new THREE.Group();
+    data.forEach((p) => {
+      const x = Math.cos(p.angle) * 0.74, z = Math.sin(p.angle) * 0.74;
+      const sp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.06, 8, 8),
+        new THREE.MeshPhysicalMaterial({ color: 0xA8E6CF, emissive: 0xA8E6CF, emissiveIntensity: 0.3 })
+      );
+      sp.position.set(x, p.y, z);
+      sp.userData = { marker: true, title: p.title, desc: p.desc };
+      g.add(sp);
+
+      const rg = new THREE.TorusGeometry(0.09, 0.015, 8, 16);
+      const rm = new THREE.MeshPhysicalMaterial({ color: 0xDCEDF1, transparent: true, opacity: 0.5 });
+      const ring = new THREE.Mesh(rg, rm);
+      ring.position.set(x, p.y, z);
+      g.add(ring);
+    });
+    scene.add(g);
+
+    // Raycaster
+    const rc = new THREE.Raycaster(), m = new THREE.Vector2();
+    function onClick(e) {
+      const r = renderer.domElement.getBoundingClientRect();
+      const cx = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
+      const cy = e.changedTouches ? e.changedTouches[0].clientY : e.clientY;
+      m.x = ((cx - r.left) / r.width) * 2 - 1;
+      m.y = -((cy - r.top) / r.height) * 2 + 1;
+      rc.setFromCamera(m, camera);
+      const marks = [];
+      g.children.forEach(c => { if (c.userData.marker) marks.push(c); });
+      const hits = rc.intersectObjects(marks);
+      if (hits.length > 0) {
+        const ud = hits[0].object.userData;
+        showTip(ud.title, ud.desc);
+      }
+    }
+    renderer.domElement.addEventListener('click', onClick);
+    renderer.domElement.addEventListener('touchstart', onClick);
+  }
+
+  function showTip(title, desc) {
+    let tip = document.getElementById('ingredientTip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'ingredientTip';
+      tip.className = 'ingredient-tip';
+      document.getElementById('page-8').appendChild(tip);
+    }
+    tip.innerHTML = '<h4>' + title + '</h4><p>' + desc + '</p>';
+    tip.classList.add('show');
+    clearTimeout(tip._hide);
+    tip._hide = setTimeout(() => tip.classList.remove('show'), 2500);
+    sound.playBubble(0.3);
+  }
+
+  function loadThree() {
+    return new Promise(res => {
+      if (window.THREE) return res(window.THREE);
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+      s.onload = () => res(window.THREE);
+      s.onerror = () => res(null);
+      document.head.appendChild(s);
+    });
+  }
+
+  init();
+
+  return {
+    destroy() {
+      running = false;
+      if (renderer) { renderer.dispose(); if (renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement); }
+      container.innerHTML = '';
+    }
+  };
+}
+
+// =====================================================================
+// POSTER GENERATION (P10)
+// =====================================================================
+function generatePosterImage(canvas) {
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width, h = canvas.height;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#A8E6CF'); grad.addColorStop(0.5, '#DCEDF1'); grad.addColorStop(1, '#FFFFFF');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, w, h);
+
+  // Decorations
+  ctx.beginPath(); ctx.arc(80, 80, 60, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(168,230,207,0.3)'; ctx.fill();
+  ctx.beginPath(); ctx.arc(w - 60, h - 80, 80, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(220,237,241,0.4)'; ctx.fill();
+
+  // Leaves
+  ctx.save(); ctx.translate(60, h - 100); ctx.rotate(-0.3);
+  ctx.beginPath(); ctx.ellipse(0, 0, 25, 12, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(168,230,207,0.4)'; ctx.fill(); ctx.restore();
+  ctx.save(); ctx.translate(w - 70, 70); ctx.rotate(0.4);
+  ctx.beginPath(); ctx.ellipse(0, 0, 20, 10, 0, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(220,237,241,0.5)'; ctx.fill(); ctx.restore();
+
+  // Brand circle
+  ctx.beginPath(); ctx.arc(w/2, 120, 30, 0, Math.PI * 2);
+  ctx.fillStyle = '#A8E6CF'; ctx.fill();
+  ctx.beginPath(); ctx.arc(w/2, 120, 18, 0, Math.PI * 2);
+  ctx.fillStyle = '#3D5A50'; ctx.fill();
+
+  ctx.fillStyle = '#3D5A50';
+  ctx.font = 'bold 26px "PingFang SC","Helvetica Neue",sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('清新报告', w/2, 185);
+
+  ctx.beginPath(); ctx.arc(w/2, 255, 38, 0, Math.PI * 2);
+  ctx.fillStyle = '#A8E6CF'; ctx.fill();
+  ctx.font = '32px sans-serif'; ctx.fillText('🌿', w/2, 270);
+
+  ctx.font = 'bold 22px "PingFang SC","Helvetica Neue",sans-serif';
+  ctx.fillStyle = '#3D5A50';
+  ctx.fillText('清新达人', w/2, 325);
+  ctx.font = '13px "PingFang SC","Helvetica Neue",sans-serif';
+  ctx.fillStyle = 'rgba(61,90,80,0.6)';
+  ctx.fillText('口气清新度等级 A+', w/2, 360);
+  ctx.fillText('检测时间：2026.06.17', w/2, 382);
+
+  ctx.beginPath(); ctx.moveTo(60, 415); ctx.lineTo(w - 60, 415);
+  ctx.strokeStyle = 'rgba(61,90,80,0.12)'; ctx.lineWidth = 1; ctx.stroke();
+
+  ctx.font = '11px "PingFang SC","Helvetica Neue",sans-serif';
+  ctx.fillStyle = 'rgba(61,90,80,0.5)';
+  ctx.fillText('纳爱斯 · 清新检测', w/2, 448);
+
+  ctx.fillStyle = 'rgba(61,90,80,0.08)';
+  const qs = 44, qx = w/2 - qs/2;
+  ctx.beginPath(); ctx.roundRect(qx, 470, qs, qs, 6); ctx.fill();
+  ctx.font = '10px "PingFang SC","Helvetica Neue",sans-serif';
+  ctx.fillStyle = 'rgba(61,90,80,0.35)';
+  ctx.fillText('扫码了解更多', w/2, 540);
+}
+
+// =====================================================================
+// MAIN APPLICATION
+// =====================================================================
+var sound = new SoundEngine();
+var pageMgr = new PageManager(sound);
+
+function initAudio() {
+  sound.init(); sound.resume();
+  document.removeEventListener('touchstart', initAudio);
+  document.removeEventListener('click', initAudio);
+}
+document.addEventListener('touchstart', initAudio);
+document.addEventListener('click', initAudio);
+
+// ---- P1 click ----
+document.getElementById('page-1').addEventListener('click', function() {
+  if (pageMgr.p1Auto) { clearTimeout(pageMgr.p1Auto); pageMgr.p1Auto = null; }
+  pageMgr.goToPage(2);
+});
+
+// ---- Ripple helper ----
+function doRipple(btn, e) {
+  var r = btn.getBoundingClientRect();
+  var rip = document.createElement('span');
+  rip.className = 'ripple';
+  var sz = Math.max(r.width, r.height);
+  rip.style.width = rip.style.height = sz + 'px';
+  var cx = e.clientX || (e.touches && e.touches[0].clientX) || r.left + r.width/2;
+  var cy = e.clientY || (e.touches && e.touches[0].clientY) || r.top + r.height/2;
+  rip.style.left = (cx - r.left - sz/2) + 'px';
+  rip.style.top = (cy - r.top - sz/2) + 'px';
+  btn.appendChild(rip);
+  setTimeout(function() { rip.remove(); }, 600);
+}
+
+// ---- P2 start ----
+document.getElementById('btn-start').addEventListener('click', function(e) {
+  sound.playBubble(0.25);
+  doRipple(e.currentTarget, e);
+  setTimeout(function() { pageMgr.goToPage(3); }, 300);
+});
+
+// ---- P3 ready ----
+document.getElementById('btn-ready').addEventListener('click', function(e) {
+  sound.playBubble(0.25);
+  doRipple(e.currentTarget, e);
+  if (pageMgr.p3Auto) { clearTimeout(pageMgr.p3Auto); pageMgr.p3Auto = null; }
+  setTimeout(function() { pageMgr.goToPage(4); }, 300);
+});
+
+// ---- P7 secret ----
+document.getElementById('btnSecret').addEventListener('click', function() {
+  sound.playBubble(0.25);
+  pageMgr.goToPage(8);
+});
+
+// ---- P9 gift ----
+document.getElementById('btnGift').addEventListener('click', function() {
+  sound.playCelebration(0.3);
+  document.getElementById('couponOverlay').classList.add('show');
+});
+
+document.getElementById('couponClaim').addEventListener('click', function() {
+  sound.playSuccess(0.35);
+  document.getElementById('couponOverlay').classList.remove('show');
+  setTimeout(function() { pageMgr.goToPage(10); }, 300);
+});
+
+document.getElementById('couponClose').addEventListener('click', function() {
+  sound.playTap(0.1);
+  document.getElementById('couponOverlay').classList.remove('show');
+  setTimeout(function() { pageMgr.goToPage(10); }, 300);
+});
+
+// ---- P10 save & share ----
+document.getElementById('btnSave').addEventListener('click', function() {
+  sound.playShutter();
+  var c = document.getElementById('posterCanvas');
+  var lnk = document.createElement('a');
+  lnk.download = '纳爱斯清新报告.png';
+  lnk.href = c.toDataURL('image/png');
+  lnk.click();
+});
+
+document.getElementById('btnShare').addEventListener('click', function() {
+  sound.playShutter();
+  var c = document.getElementById('posterCanvas');
+  c.toBlob(function(blob) {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'report.png', { type: 'image/png' })] })) {
+      navigator.share({ title: '纳爱斯清新报告', text: '我的口气清新度评测结果！', files: [new File([blob], '纳爱斯清新报告.png', { type: 'image/png' })] }).catch(function(){});
+    } else {
+      var lnk = document.createElement('a');
+      lnk.download = '纳爱斯清新报告.png';
+      lnk.href = c.toDataURL('image/png');
+      lnk.click();
+    }
+  });
+});
+
+// ---- Init ----
+document.addEventListener('DOMContentLoaded', function() { pageMgr.onEnter(1); });
+</script>
+</body>
+</html>
