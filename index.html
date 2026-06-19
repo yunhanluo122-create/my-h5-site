@@ -106,6 +106,12 @@ body{position:relative;display:flex;justify-content:center;align-items:center}
 #page-8 .ingredient-tip.show{opacity:1;transform:scale(1)}
 #page-8 .ingredient-tip h4{font-size:13px;color:var(--forest);font-weight:600;margin-bottom:4px}
 #page-8 .ingredient-tip p{font-size:12px;color:var(--forest);opacity:0.7;line-height:1.5}
+#page-8 .btn-next{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);z-index:10;border:none;border-radius:50px;padding:10px 32px;font-size:14px;font-weight:500;font-family:'PingFang SC',sans-serif;cursor:pointer;letter-spacing:2px;background:linear-gradient(135deg,var(--mint),var(--ice));color:var(--forest);opacity:0;pointer-events:none;transition:opacity 0.6s cubic-bezier(0.4,0,0.2,1),transform 0.2s ease;box-shadow:0 4px 20px rgba(168,230,207,0.5)}
+#page-8 .btn-next.show{opacity:1;pointer-events:auto}
+#page-8 .btn-next:active{transform:translateX(-50%) scale(0.93)}
+#page-8 .btn-next .arrow{display:inline-block;margin-left:4px;transition:transform 0.2s ease}
+#page-8 .btn-progress{position:absolute;bottom:-4px;left:0;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,0.2);overflow:hidden}
+#page-8 .btn-progress-bar{height:100%;width:0%;border-radius:2px;background:rgba(255,255,255,0.6);transition:width 0.1s linear}
 /* ===== P9: Benefits ===== */
 #page-9{background:linear-gradient(135deg,var(--ice),var(--white));z-index:2}
 #page-9 .gift-icon{font-size:64px;margin-bottom:16px;animation:giftFloat 2.5s ease-in-out infinite}
@@ -282,6 +288,7 @@ body{position:relative;display:flex;justify-content:center;align-items:center}
     <h3>纳爱斯清新漱口水</h3>
     <p>360°旋转查看 · 点击成分标注了解更多</p>
   </div>
+  <button class="btn-next" id="btnNext">继续参观<span class="arrow">→</span><div class="btn-progress"><div class="btn-progress-bar" id="btnProgressBar"></div></div></button>
 </div>
 
 <!-- P9: Benefits -->
@@ -607,6 +614,9 @@ class PageManager {
   }
 
   cleanupPrev() {
+    clearTimeout(this._p8Auto);
+    clearTimeout(this._p9Auto);
+    clearTimeout(this._p8BtnTimer);
     const prev = this.current === 1 ? 0 : this.current - 1;
     if (prev === 1 && this.particles) { this.particles.destroy(); this.particles = null; }
     if (prev === 5 && this.mist) { this.mist.destroy(); this.mist = null; }
@@ -795,10 +805,27 @@ class PageManager {
     const container = document.getElementById('scene3d');
     container.innerHTML = '';
     this.threeScene = createProduct3D(container);
+    // Show button after 2.5s, auto-advance to P9 after 5.5s
+    var btn8 = document.getElementById('btnNext');
+    var bar8 = document.getElementById('btnProgressBar');
+    btn8.classList.remove('show');
+    bar8.style.width = '0%';
+    clearTimeout(this._p8BtnTimer);
+    clearTimeout(this._p8Auto);
+    this._p8BtnTimer = setTimeout(function() {
+      btn8.classList.add('show');
+      bar8.style.transition = 'width 3s linear';
+      bar8.style.width = '100%';
+    }, 2500);
+    this._p8Auto = setTimeout(function() { if (pageMgr.current === 8) pageMgr.goToPage(9); }, 5500);
   }
 
   // ---- P9 ----
-  enterP9() {}
+  enterP9() {
+    // Auto-advance to P10 after 8s if user doesn't interact
+    clearTimeout(this._p9Auto);
+    this._p9Auto = setTimeout(function() { if (pageMgr.current === 9) pageMgr.goToPage(10); }, 8000);
+  }
 
   // ---- P10 ----
   enterP10() {
@@ -1267,19 +1294,31 @@ document.getElementById('btnSecret').addEventListener('click', function() {
   pageMgr.goToPage(8);
 });
 
+// ---- P8 next ----
+document.getElementById('btnNext').addEventListener('click', function(e) {
+  sound.playBubble(0.25);
+  clearTimeout(pageMgr._p8Auto);
+  clearTimeout(pageMgr._p8BtnTimer);
+  e.currentTarget.classList.remove('show');
+  pageMgr.goToPage(9);
+});
+
 // ---- P9 gift ----
 document.getElementById('btnGift').addEventListener('click', function() {
+  clearTimeout(pageMgr._p9Auto);
   sound.playCelebration(0.3);
   document.getElementById('couponOverlay').classList.add('show');
 });
 
 document.getElementById('couponClaim').addEventListener('click', function() {
+  clearTimeout(pageMgr._p9Auto);
   sound.playSuccess(0.35);
   document.getElementById('couponOverlay').classList.remove('show');
   setTimeout(function() { pageMgr.goToPage(10); }, 300);
 });
 
 document.getElementById('couponClose').addEventListener('click', function() {
+  clearTimeout(pageMgr._p9Auto);
   sound.playTap(0.1);
   document.getElementById('couponOverlay').classList.remove('show');
   setTimeout(function() { pageMgr.goToPage(10); }, 300);
